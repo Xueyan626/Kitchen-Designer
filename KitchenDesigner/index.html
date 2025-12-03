@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Heritage Cabinet Generator</title>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script src="cabinet_data.js"></script>
+  
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      padding: 20px;
+    }
+
+    select, button {
+      margin: 10px;
+      padding: 5px 10px;
+    }
+
+    #buttonPanel {
+      margin-top: 10px;
+    }
+
+    #drawing {
+      border: 1px solid #aaa;
+      margin-top: 20px;
+      display: inline-block;
+    }
+
+    #buttonPanel h4 {
+      font-size: 14px;
+      display: inline;
+      margin: 0 10px;
+    }
+
+    #buttonPanel button {
+      margin-right: 10px;
+    }
+
+    #controlPanel .row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+      font-weight: bold;
+    }
+
+    .row-second {
+      margin-top: 15px;
+    }
+
+    #controlPanel .row span,
+    #controlPanel .row label {
+      font-size: 14px;
+      font-weight: bold;
+      margin-right: 10px;
+    }
+
+    #controlPanel .row select,
+    #controlPanel .row input {
+      font-size: 13px;
+      font-weight: normal;
+      margin-right: 10px;
+    }
+
+    #customModal p {
+      font-size: 16px;
+      margin: 0;
+    }
+
+    #modalOkBtn:hover {
+      background: #64a788;
+    }
+
+    button {
+      background-color: #49af7e;
+      color: white;
+      padding: 8px 16px;
+      margin: 4px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background-color 0.3s ease, transform 0.2s ease;
+    }
+
+    button:hover {
+      background-color: #2fc691;
+      transform: translateY(-2px);
+    }
+
+    button:active {
+      background-color: #2c6e58;
+      transform: translateY(0);
+    }
+
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      background-color: #fff;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      padding: 8px 40px 8px 12px;
+      font-size: 14px;
+      color: #333;
+      margin: 4px;
+      cursor: pointer;
+      background-image: url('data:image/svg+xml;utf8,<svg fill="black" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>');
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 16px;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    select:hover {
+      border-color: #888;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: #395e4e;
+      box-shadow: 0 0 5px rgba(76, 175, 80, 0.5);
+    }
+
+    .danger-btn {
+      background-color: #e8e8e8;
+      color: #333;
+      padding: 8px 16px;
+      margin: 4px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background-color 0.3s ease, transform 0.2s ease;
+    }
+
+    .danger-btn:hover {
+      background-color: #dddddd;
+      transform: translateY(-2px);
+    }
+
+    .danger-btn:active {
+      background-color: #cccccc;
+      transform: translateY(0);
+    }
+
+    h1 {
+      font-size: 40px;
+      font-family: 'Pacifico', cursive;
+      color: #002c21;
+      text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    h3 {
+      font-size: 18px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      color: #333;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+    }
+
+    #selectionPanel {
+      background-color: #f9f9f9;
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      align-items: center;
+    }
+
+    #selectionPanel .row {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    #cabinetSummary th:nth-child(1),
+    #cabinetSummary th:nth-child(2),
+    #cabinetSummary td:nth-child(1),
+    #cabinetSummary td:nth-child(2) {
+      text-align: left;
+    }
+
+    #cabinetSummary th:nth-child(3),
+    #cabinetSummary th:nth-child(4),
+    #cabinetSummary th:nth-child(5),
+    #cabinetSummary td:nth-child(3),
+    #cabinetSummary td:nth-child(4),
+    #cabinetSummary td:nth-child(5) {
+      text-align: center;
+    }
+    .canvasContainer {
+      overflow-x: auto;
+      display: none;
+      border: 1px solid #aaa;
+      margin-top: 20px;
+      display: block;
+   }
+   .canvas-btn.active {
+    background-color: #e8e8e8;
+    color: #343434;
+    cursor: default;
+   }
+   html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: auto; /* 出现滚动条 */
+    }
+
+    #pageWrapper {
+        width: 1400px; /* 根据你的实际最大布局宽度调整 */
+        min-height: 800px; /* 根据你的实际最大布局高度调整 */
+        margin: 0 auto; /* 水平居中（窗口大于此宽度时） */
+        background-color: #ffffff; /* 如果你有背景图片也可以在这里设置 */
+        position: relative; /* 保证绝对定位的元素也不会出错 */
+    }
+
+    #controlPanel .row h4 {
+    font-size: 14px;
+    margin: 0 10px;
+    display: inline;
+    }
+
+    #controlPanel .row-second button:not(:last-child) {
+    margin-right: 10px;
+    }
+
+
+      
+
+  </style>
+</head>
+
+<body>
+  <div id="pageWrapper">
+    <h1>Kitchen Designer</h1>
+    <h3>Start your design</h3>
+
+    <div id="selectionPanel">
+      <div id="controlPanel">
+        <div class="row">
+          <span>Cabinet Selection:</span>
+          <select id="cabinetType">
+            <option value="">-- Select Cabinet Type --</option>
+            <option value="floor">Floor Cabinet</option>
+            <option value="wall">Wall Cabinet</option>
+          </select>
+
+          <select id="subType" disabled>
+            <option value="">-- Select Subtype --</option>
+          </select>
+
+          <select id="sizeSelect" disabled>
+            <option value="">-- Select Size --</option>
+          </select>
+
+          <select id="styleSelect">
+            <option value="slab">Slab</option>
+            <option value="shaker">Shaker</option>
+            <option value="raised">Raised</option>
+            <option value="camden">Camden</option>
+            <option value="heritage">Heritage</option>
+            <option value="recessed">Recessed</option>
+          </select>
+
+          <label for="colorPicker">Color:</label>
+          <input type="color" id="colorPicker" value="#d2b48c">
+        </div>
+
+        <div class="row row-second">
+          <label for="benchtopThickness">Benchtop Thickness:</label>
+          <select id="benchtopThickness">
+            <option value="20" selected>20mm (default)</option>
+            <option value="28">28mm</option>
+            <option value="40">40mm</option>
+            <option value="100">100mm</option>
+          </select>
+
+          <label for="cabinetOffsetInput">Left Offset (mm):</label>
+          <input id="cabinetOffsetInput" type="number" value="0" min="0" max="300" step="10">
+        </div>
+      </div>
+      
+
+
+      <div id="buttonPanel">
+        <h4>Canvas Actions:</h4>
+        <button onclick="generateCabinet()">Add</button>
+        <button onclick="resetKitchen()" class="danger-btn">Reset</button>
+        <button id="togglePriceBtn">Show Price</button>
+        <!--   <button onclick="compactLayout()">Compact Layout</button>     -->
+
+        <h4>Gap Fix:</h4>
+         <button onclick="alignWallCabinetsWithPantryTop()">Fix Top Gap</button>
+         <button onclick="resetWallCabinetsToTop()">Reset Wall Cabinets</button>
+
+
+
+
+        <h4>Save & History:</h4>
+        <button onclick="exportPlan()">Save Design</button>
+        <input type="file" id="importPlanInput" style="display:none" />
+        <button onclick="document.getElementById('importPlanInput').click()">Load History</button>
+
+
+      </div>
+
+    <div id="svgContainer">
+      <div id="drawing" class="canvasContainer"></div>
+    </div>
+
+    <div style="text-align:center; margin-top: 20px;">
+      <button id="exportBtn">Download as SVG</button>
+    </div>
+
+    <div id="cabinetList" style="display:none; position:fixed; top:10%; left:50%; transform:translateX(-50%); width:900px; background-color:#fff; padding:20px; border-radius:8px; box-shadow:0 2px 6px rgba(0,0,0,0.2); z-index:2000;">
+      <span id="closePriceBtn" style="position:absolute; top:10px; right:15px; font-size:20px; cursor:pointer;">✖</span>
+      <h3 style="text-align:center; font-size:20px; color:#333; margin:10px 0;">Your Cabinet Selection</h3>
+      <div id="cabinetTableContainer" style="overflow-y:auto;">
+        <table id="cabinetSummary" style="width:100%; border-collapse:collapse; font-size:14px;">
+          <thead style="position:sticky; top:0; background:#f5f5f5; z-index:1;">
+            <tr>
+              <th>Name</th>
+              <th>Label</th>
+              <th>Qty</th>
+              <th>Unit $</th>
+              <th>Subtotal</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div id="totalPrice" style="margin-top:12px; font-size:16px; font-weight:bold; text-align:right; color:#333;">
+        Total: $0
+      </div>
+    </div>
+
+    <div id="deleteLogoSection" style="position:fixed; top:10px; right:10px; text-align:center;">
+      <div style="font-size:16px;">Delete Icon:</div>
+      <div>
+        <button id="showDeleteBtns">Show All</button>
+        <button id="hideDeleteBtns">Hide All</button>
+      </div>
+    </div>
+  </div>
+
+    <div id="deleteOptionsModal" style="display:none; position:fixed; top:30%; left:50%; transform:translateX(-50%); background:white; padding:20px; border:1px solid #ccc; z-index:1000; box-shadow:0 4px 12px rgba(0,0,0,0.2);">
+      <span id="closeDeleteModal" style="position:absolute; top:10px; right:15px; cursor:pointer; font-size:20px;">✖</span>
+      <p style="margin-bottom:15px;">What would you like to do with this cabinet?</p>
+      <button id="moveLeftBtn">Move Left After Delete</button>
+      <button id="replaceBtn">Replace After Delete</button>
+      <button id="addRightBtn">Add on the Right</button>
+    </div>
+
+    <div id="cornerPositionModal" style="display:none; position:fixed; top:30%; left:50%;
+      transform:translateX(-50%); background:white; padding:20px;
+      border:1px solid #ccc; z-index:1000; box-shadow: 0 4px 12px rgba(0,0,0,0.2); text-align:center;">
+      <h3>Select Corner Cabinet Position</h3>
+      <p>Where do you want to place this corner cabinet?</p>
+      <button id="placeLeftBtn" style="margin:6px;">⬅ Place at Left</button>
+      <button id="placeRightBtn" style="margin:6px;">Place at Right ➡</button>
+      <br/>
+      <button id="cancelCornerBtn" class="danger-btn" style="margin-top:12px;">Cancel</button>
+      <p style="margin-top:15px; font-size:14px; color:#666;">⚠️ Please add the right corner cabinet last, or it will affect subsequent placement</p>
+    </div>
+
+    <script src="cabinetPrices.js"></script>
+    <script src="script.js"></script>
+
+    <!-- Custom Modal -->
+    <div id="customModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index: 1001; justify-content:center; align-items:center;">
+      <div style="background:#fff; padding:20px 30px; border-radius:8px; max-width:400px; text-align:center;">
+        <p id="modalMessage" style="margin-bottom:20px;">This is a custom message.</p>
+        <button id="modalOkBtn">OK</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
